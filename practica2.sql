@@ -1,0 +1,37 @@
+CREATE DATABASE PracticaPedidos;
+GO
+
+USE PracticaPedidos;
+GO
+
+CREATE TABLE dbo.PRODUCTO (
+    IdProducto INT IDENTITY(1,1) PRIMARY KEY,
+    Codigo VARCHAR(20) NOT NULL UNIQUE,
+    Nombre VARCHAR(100) NOT NULL,
+    Precio DECIMAL(10,2) NOT NULL CHECK (Precio >= 0),
+    Stock INT NOT NULL DEFAULT 0 CHECK (Stock >= 0)
+);
+GO
+
+CREATE TABLE dbo.PEDIDOS (
+    IdPedido INT IDENTITY(1,1) PRIMARY KEY,
+    NumeroPedido VARCHAR(20) NOT NULL UNIQUE,
+    FechaPedido DATETIME NOT NULL DEFAULT GETDATE(),
+    Cliente VARCHAR(120) NOT NULL,
+    Total DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (Total >= 0)
+);
+GO
+
+CREATE TABLE dbo.DETALLE (
+    IdDetalle INT IDENTITY(1,1) PRIMARY KEY,
+    IdPedido INT NOT NULL,
+    IdProducto INT NOT NULL,
+    Cantidad INT NOT NULL CHECK (Cantidad > 0),
+    PrecioUnitario DECIMAL(10,2) NOT NULL CHECK (PrecioUnitario >= 0),
+    Subtotal AS (Cantidad * PrecioUnitario) PERSISTED,
+    CONSTRAINT FK_DETALLE_PEDIDOS FOREIGN KEY (IdPedido)
+        REFERENCES dbo.PEDIDOS(IdPedido),
+    CONSTRAINT FK_DETALLE_PRODUCTO FOREIGN KEY (IdProducto)
+        REFERENCES dbo.PRODUCTO(IdProducto)
+);
+GO
